@@ -4,9 +4,9 @@
 
 
 const baseURL = "https://tt.chadsoft.co.uk",  //must use https://
-largeCategories = ["Jungle Jamble","Undiscovered Offlimit","White Garden","Wetland Woods","Sunset Forest","Spectral Station","Obstagoon's Palace","Mushroom Island","GCN Mushroom Bridge","Colour Circuit","Castle of Darkness","Camp Kartigan"];
+largeCategories = ["Jungle Jamble","Undiscovered Offlimit","White Garden","Wetland Woods","Spectral Station","Obstagoon's Palace","Mushroom Island","GCN Mushroom Bridge","Castle of Darkness","Camp Kartigan","Abyssal Ruins","Colour Wonderland","Kinoko Cave","N64 Yoshi Valley","Sunrise Slopes","Underground Sky"];
 //array to fetch more ghosts for top 10 LBs, category is large if top 10 ghosts are not within first 100 entries
-//must be manually inputed, it is logged in console during execution for easy knowledge
+//must be manually inputed, when top 10 is over 100 entries, it is logged in console during execution for easy updating
 
 const leaderboardsURLS = {
   '150CTGP': 'https://tt.chadsoft.co.uk/ctgp-leaderboards.json',
@@ -399,7 +399,9 @@ function topsByPID() {
         }
       }
     }
-    let fetches = urlList.map(url => fetch(url).then(res => res.json()));
+    let completedRequests = 0;
+    let totalRequests = urlList.length;
+    let fetches = urlList.map(url => fetch(url).then(res => res.json()).finally(() => {completedRequests++; let progress = (completedRequests / totalRequests) * 100; console.log(`Progress: ${progress}%`);}));
 
     Promise.allSettled(fetches)
       .then((results) => {
