@@ -401,7 +401,10 @@ function topsByPID() {
     }
     let completedRequests = 0;
     let totalRequests = urlList.length;
-    let fetches = urlList.map(url => fetch(url).then(res => res.json()).finally(() => {completedRequests++; let progress = (completedRequests / totalRequests) * 100; console.log(`Progress: ${progress}%`);}));
+    let progressDiv = document.getElementById("myProgress");
+    let progressBar = document.getElementById("myBar");
+    progressDiv.style.visibility = 'unset';
+    let fetches = urlList.map(url => fetch(url).then(res => res.json()).finally(() => {completedRequests++; let progress = (completedRequests / totalRequests) * 100; console.log(`Progress: ${progress}%`); progressBar.style.width = progress +"%";}));
 
     Promise.allSettled(fetches)
       .then((results) => {
@@ -461,12 +464,15 @@ function topsByPID() {
         }
 
         if (retryfetches.length>0) {
+          progressBar.style.width = "0%";
           console.log("Starting sleep: "+Date.now());
           sleep(66000).then(() => { //wait 66 seconds, so api doesn't automatically reject requests
             console.log("Ending sleep: "+Date.now());
             console.log(retryfetches);
 
-            let fetches2 = retryfetches.map(url => fetch(url).then(res => res.json()));
+            completedRequests = 0;
+            totalRequests = retryfetches.length;
+            let fetches2 = retryfetches.map(url => fetch(url).then(res => res.json()).finally(() => {completedRequests++; let progress = (completedRequests / totalRequests) * 100; console.log(`Progress: ${progress}%`); progressBar.style.width = progress +"%";}));
             Promise.allSettled(fetches2).then((results2) => {
               let myTable = document.getElementById("main").getElementsByTagName('tbody')[0];
               for (let j=0;j<results2.length;j++) {
@@ -537,6 +543,7 @@ function topsByPID() {
         else {
           createCSV(allPersonalRecords,csvList);
         }
+        progressDiv.style.visibility = 'hidden';
       })//first pass
     .catch((err) => {
       console.log(err);
